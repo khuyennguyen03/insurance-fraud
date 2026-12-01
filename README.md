@@ -76,6 +76,6 @@ Clicking any bar or matrix cell filters the entire page, so the summary cards an
 
 ### Opening the dashboard
 
-Download `insurance-fraud.pbix` and open it in [Power BI Desktop]
+Download `Insurance Fraud.pbix` and open it in [Power BI Desktop]
 
 
