@@ -41,3 +41,41 @@ The raw CSV was a single wide table. I split it into five tables, each describin
 **Fraud rates varied widely by occupation, but with no clear pattern.** Rates ranged from 16.9% (private household service, other service, and administrative-clerical, tied) to 36.8% (executive-managerial, 76 claims), against an overall rate of about 24.7%. This is exploratory, not a basis for screening or pricing by occupation.
 
 **Claim cost relative to premium was nearly identical across the three policy states.** Average claims were about 42 times the average annual premium in Indiana (42.2x) and Illinois (42.2x), and 41.6x in Ohio, with average premiums within about $7 of each other ($1,253 to $1,260) and 310 to 352 policies per state. The dataset only includes these three policy states. The ratio is inflated because every policy in this dataset has exactly one claim, so it's a rough proxy for a loss ratio, and only the comparison between states is meaningful.
+
+## Power BI Dashboard
+
+To present the main findings interactively, I connected Power BI Desktop to the same five tables from the SQL database and built a one-page dashboard.
+
+![Dashboard](images/dashboard.png)
+
+### Data model
+
+The five tables are linked the same way as the SQL schema. `policies` sits at the center: it has a one-to-one relationship with `customers` and one-to-many relationships with `incidents` and `vehicles` on `policy_number`. `incidents` has a one-to-many relationship with `claims` on `incident_id`. All one-to-many relationships use single-direction filtering.
+
+![Data model](images/model.png)
+
+### DAX measures
+
+| Measure | Formula | Purpose |
+|---|---|---|
+| Total Claims | `COUNTROWS(claims)` | Number of claims |
+| Average Claim Amount | `AVERAGE(claims[total_claim_amount])` | Mean claim size |
+| Fraud Claims | `CALCULATE([Total Claims], claims[fraud_reported] = "Y")` | Claims flagged as fraud |
+| Fraud Rate | `DIVIDE([Fraud Claims], [Total Claims])` | Share of claims flagged as fraud |
+| Avg Claim (n≥10) | `IF([Total Claims] >= 10, [Average Claim Amount])` | Average claim, blank for groups under 10 claims |
+
+`Avg Claim (n≥10)` applies the same minimum group size as the `HAVING COUNT(*) >= 10` filter in the SQL analysis, so both tools exclude the same small groups.
+
+### Visuals
+
+- **Summary cards:** total claims, average claim amount, fraud claims, and fraud rate across all 1,000 claims.
+- **Claim size and fraud rate by incident type:** a combined column and line chart showing that collision claims are more than 10 times larger and about 3 times as likely to be flagged as fraud as theft and parked car claims.
+- **Average claim by state and incident type:** a heatmap of the five states with enough data (NC, NY, SC, VA, WV), showing that the incident type pattern holds in every state.
+
+Clicking any bar or matrix cell filters the entire page, so the summary cards and charts update for that selection.
+
+### Opening the dashboard
+
+Download `insurance-fraud.pbix` and open it in [Power BI Desktop]
+
+
